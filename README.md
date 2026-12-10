@@ -5,7 +5,7 @@ A student-built project management SaaS using **React + Node.js + Express + Post
 ## Monorepo
 - `client/`: React + Vite frontend
 - `server/`: Express API using MVC-style modules
-- `docs/`: architecture, setup, [environment configuration](docs/ENVIRONMENT.md), and contribution guides
+- `docs/`: architecture, setup, [environment configuration](docs/ENVIRONMENT.md), [pagination](docs/PAGINATION.md), and contribution guides
 - `docker-compose.yml`: local PostgreSQL
 
 ## Prerequisites
@@ -19,8 +19,11 @@ Node.js 20+, npm 10+, Docker Desktop (recommended).
 5. Start both apps: `npm run dev`.
 
 Frontend: http://localhost:5173  
-API: http://localhost:5000/api  
-Health: http://localhost:5000/api/health
+API base for new routes: http://localhost:5000/api/v1  
+Health: http://localhost:5000/api/v1/health (legacy alias: /api/health)
+
+## API versioning
+New API routes must be registered under `/api/v1`. Keep existing unversioned routes available as compatibility aliases while clients migrate. Introduce `/api/v2` only for intentionally breaking API changes; do not silently change the contract of an existing version.
 
 ## Student contribution
 Read [CONTRIBUTING.md](CONTRIBUTING.md), choose an open issue, wait for assignment, create a feature branch, and submit a pull request referencing the issue. Do not work on an issue assigned to another student.
