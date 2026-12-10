@@ -40,6 +40,11 @@ function isValidHttpUrl(value) {
   }
 }
 
+export function parseClientOrigins(value) {
+  if (typeof value !== 'string') return [];
+  return value.split(',').map((item) => item.trim());
+}
+
 function parsePostgresUrl(value) {
   try {
     const parsed = new URL(value);
@@ -131,14 +136,15 @@ export function validateEnv(rawEnv = process.env) {
           }
           return;
         }
-        if (!isValidHttpUrl(val)) {
+        const origins = parseClientOrigins(val);
+        if (origins.some((origin) => origin.length === 0 || !isValidHttpUrl(origin))) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: 'must be a valid http:// or https:// URL',
+            message: 'must be a valid http:// or https:// URL (or comma-separated list of URLs)',
           });
           return;
         }
-        if (isProduction && isLocalHostname(new URL(val).hostname)) {
+        if (isProduction && origins.some((origin) => isLocalHostname(new URL(origin).hostname))) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'must not point to localhost or a loopback address in production',
@@ -202,10 +208,14 @@ export function validateEnv(rawEnv = process.env) {
     throw new Error(`Invalid environment configuration:\n${lines.join('\n')}`);
   }
 
+  const normalizedClientUrl = result.data.CLIENT_URL
+    ? parseClientOrigins(result.data.CLIENT_URL).join(',')
+    : 'http://localhost:5173';
+
   return {
     nodeEnv: result.data.NODE_ENV,
     port: result.data.PORT,
-    clientUrl: result.data.CLIENT_URL ?? 'http://localhost:5173',
+    clientUrl: normalizedClientUrl,
     databaseUrl: result.data.DATABASE_URL,
     jwtSecret: result.data.JWT_SECRET,
     jwtExpiresIn: result.data.JWT_EXPIRES_IN,

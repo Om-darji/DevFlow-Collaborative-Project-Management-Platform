@@ -279,3 +279,36 @@ test('server env.js and server.js fail fast on startup without printing secrets'
     assert.equal(child.stderr.includes('devflow_local_password'), false);
   }
 });
+
+test('validateEnv supports comma-separated CLIENT_URL origins and validates every entry', () => {
+  const multiProd = validateEnv({
+    NODE_ENV: 'production',
+    CLIENT_URL: 'https://app.devflow.example.com, https://admin.devflow.example.com',
+    DATABASE_URL: VALID_DB_URL,
+    JWT_SECRET: VALID_SECRET,
+  });
+  assert.equal(multiProd.clientUrl, 'https://app.devflow.example.com,https://admin.devflow.example.com');
+
+  assert.throws(
+    () =>
+      validateEnv({
+        NODE_ENV: 'production',
+        CLIENT_URL: 'https://app.devflow.example.com, http://localhost:5173',
+        DATABASE_URL: VALID_DB_URL,
+        JWT_SECRET: VALID_SECRET,
+      }),
+    /CLIENT_URL: must not point to localhost or a loopback address in production/
+  );
+
+  for (const badList of ['https://app.devflow.example.com, ', 'https://app.devflow.example.com, ftp://bad.local']) {
+    assert.throws(
+      () =>
+        validateEnv({
+          DATABASE_URL: LOCAL_DB_URL,
+          JWT_SECRET: VALID_SECRET,
+          CLIENT_URL: badList,
+        }),
+      /CLIENT_URL:/
+    );
+  }
+});
