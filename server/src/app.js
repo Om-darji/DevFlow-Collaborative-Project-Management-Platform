@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -8,13 +9,33 @@ import { notFound } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
 
 const app = express();
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const apiDocs = {
+  name: 'DevFlow API',
+  version: '1.0.0',
+  basePath: '/api',
+  endpoints: [
+    { method: 'GET', path: '/', description: 'API welcome message' },
+    { method: 'GET', path: '/api/health', description: 'API health status' },
+    { method: 'GET', path: '/api/docs', description: 'API documentation summary' }
+  ]
+};
+
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(cors({
+  origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+  credentials: true
+}));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }));
 app.get('/', (_req, res) => res.json({ success: true, message: 'Welcome to DevFlow API' }));
+app.get('/api/docs', (_req, res) => res.json({ success: true, data: apiDocs }));
 app.use('/api/health', healthRoutes);
 app.use(notFound);
 app.use(errorHandler);
