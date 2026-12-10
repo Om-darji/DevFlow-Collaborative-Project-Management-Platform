@@ -30,9 +30,21 @@ const apiDocs = {
     },
     {
       method: 'GET',
+      path: '/api/v1/health',
+      auth: 'none',
+      description: 'Versioned API health status',
+      requestSchema: null,
+      successExample: {
+        success: true,
+        message: 'DevFlow API is running',
+        data: { status: 'healthy', timestamp: '2026-01-01T00:00:00.000Z', uptime: 12.34 }
+      }
+    },
+    {
+      method: 'GET',
       path: '/api/health',
       auth: 'none',
-      description: 'API health status',
+      description: 'Legacy API health status alias',
       requestSchema: null,
       successExample: {
         success: true,

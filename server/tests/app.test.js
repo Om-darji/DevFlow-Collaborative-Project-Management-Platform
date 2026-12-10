@@ -46,7 +46,7 @@ test('GET /api/docs returns API documentation summary with schemas and error exa
   assert.ok(res.body.data.errorExamples?.notFound);
   assert.deepEqual(
     res.body.data.endpoints.map((ep) => `${ep.method} ${ep.path}`),
-    ['GET /', 'GET /api/health', 'GET /api/docs']
+    ['GET /', 'GET /api/v1/health', 'GET /api/health', 'GET /api/docs']
   );
   for (const endpoint of res.body.data.endpoints) {
     assert.ok('auth' in endpoint);
@@ -55,12 +55,14 @@ test('GET /api/docs returns API documentation summary with schemas and error exa
   }
 });
 
-test('GET /api/health returns healthy status', async () => {
-  const res = await requestApp(app, 'GET', '/api/health');
+test('GET /api/v1/health and GET /api/health return healthy status', async () => {
+  for (const path of ['/api/v1/health', '/api/health']) {
+    const res = await requestApp(app, 'GET', path);
 
-  assert.equal(res.status, 200);
-  assert.equal(res.body.success, true);
-  assert.equal(res.body.data.status, 'healthy');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.data.status, 'healthy');
+  }
 });
 
 test('GET /api-docs on backend returns 404', async () => {
